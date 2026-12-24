@@ -1,6 +1,6 @@
 # Basalt-Ampere on Windows 11 with one RTX 3090: setup, page file, results
 
-A tested walkthrough for running **Qwen4-35B-A3B** with the prebuilt `v0.10.0-ampere.2` Windows release on one RTX 3090 (24 GB) with 32 GB of RAM, plus measured speeds against llama.cpp on the same machine.
+A tested walkthrough for running **Qwen4-35B-A3B** with the prebuilt `v0.10.0-ampere.2` Windows release (`v0.11.0-ampere.1` tested too, see below) on one RTX 3090 (24 GB) with 32 GB of RAM, plus measured speeds against llama.cpp on the same machine.
 Nothing in the engine is changed in this fork. This branch adds documentation, two helper scripts (`scripts/windows/`) and a community benchmark row.
 
 ## Machine
@@ -39,6 +39,20 @@ Check it after the reboot: `(Get-CimInstance Win32_OperatingSystem).TotalVirtual
 
 The same limit affects llama.cpp: with an MTP head loaded it reached 39 of 39 GB of commit at the default page file.
 
+### Update: v0.11.0-ampere.1 loads without the bigger page file (tested 2026-12-24)
+
+Upstream changed this check in [jesdga95/basalt#4113](https://github.com/jesdga95/basalt/pull/4113), which reached this fork's `v0.11.0-ampere.1` with the Ada sync. A contributor who replied on [#72](https://github.com/dunkman/Basalt-Ampere/issues/72) couldn't test Windows and asked for a run, so I tested it on a system-managed page file (2,048 MB after a reboot, 33.7 GB commit limit). Each version ran once on the same boot:
+
+| | v0.11.0-ampere.1 | v0.10.0-ampere.2 (control) |
+|---|---|---|
+| Result | loads and completes the full `basalt-bench` run | `RAM ran out loading (176 MiB free)`, as before |
+| Page file | Windows grew it 2,048 → 13,520 MB in seven steps | stayed at 2,048 MB |
+| Commit | limit 33.7 → 44.9 GB, at least 44.0 GB used | the engine stopped with 176 MiB left |
+
+v0.11 prints `warning: commit charge low ... a larger page file gives more` instead of stopping. The control started with about 6 GB more commit in use (19.6 vs 13.4 GB), because login programs had loaded by then.
+
+**One difference remains.** v0.11 plans its RAM use from the free commit. On the small page file it kept **no experts in RAM** (`the hottest 0.00 GiB are kept in RAM`) and didn't park conversations in RAM. The engine's warning says "a larger page file gives more". With the fixed page file it kept 6.64 GiB of experts page-locked in RAM. Benchmark speed was the same either way, because all experts were in the GPU cache. I haven't measured whether the RAM copy matters for longer serving sessions. llama.cpp and v0.10 still need the fixed page file to load.
+
 ## Run
 
 ```powershell
@@ -69,6 +83,21 @@ The decode figure is token-weighted across the three fixtures, and 7,230 of its 
 | MTP (`--drafter mtp`) | 254 | 438 | 207 |
 | none (`--spec 0`) | 142 | 141 | 142 |
 
+### v0.11.0-ampere.1 against v0.10.0-ampere.2
+
+Same command as above, fixed 32 GB page file, back to back, one run each. The same pack works in both, but v0.11 needs its own `uv sync` in its folder.
+
+| | prefill 16K | conv | struct | prose |
+|---|---:|---:|---:|---:|
+| v0.10.0-ampere.2 | 6,297 | 246 (66.7% accept) | 448 (94.9%) | 192 (58.5%) |
+| v0.11.0-ampere.1 | 6,982 | 236 (65.1%) | 454 (94.4%) | 189 (58.8%) |
+
+- **Prefill** is +11% in this session, the direction the release claims (+11–15%). The gain isn't established, though. v0.10's prefill here was about 11% below the 7,054 measured the day before, and v0.11's 6,982 is also below that figure. A fresh-boot v0.11 run gave 7,393, which is +5% across sessions.
+- **Decode with DFlash 2** didn't change measurably on this setup. The release notes claim +10–16%, measured on Linux at 390 W with default flags.
+- Other programs were open during this session, so decode is a few percent below the table above for both versions.
+
+Logs for both v0.11 tests: [`docs/windows-rtx3090-runs/`](windows-rtx3090-runs/).
+
 ### Against llama.cpp on the same prompts
 
 16 SPEED-Bench prompts (8 coding, 8 writing), up to 512 tokens (replies differ in length between engines), temperature 0, thinking off, one request at a time, one pass per engine (llama.cpp first). Each reply is streamed from the server's OpenAI endpoint and decode speed is timed from first to last token, with the same script for both engines. Median tok/s:
@@ -84,4 +113,4 @@ The quantizations differ (NVFP4 experts vs Q4_K_M), and so does the context (327
 
 ## Credits
 
-Basalt is by jesdga95, the Ada port by KurrynDev13, and the Ampere port by dunkman. This page only documents a Windows run of their prebuilt release.
+Basalt is by jesdga95, the Ada port by KurrynDev13, and the Ampere port by dunkman. This page only documents Windows runs of their prebuilt releases.

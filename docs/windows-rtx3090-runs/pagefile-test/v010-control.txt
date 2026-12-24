@@ -1,0 +1,5 @@
+basalt-bench: starting C:\llm\basalt\basalt-v0.10.0-ampere.2-windows-x64\bin\basalt.exe (log: C:\llm\specdec\basalt-runs\v011-commit-test\v010-control\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512 VNNI/VBMI: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: engine: RAM ran out loading (176 MiB free); the resident copy is only 0 MiB, so something else is holding the memory (other programs, or file pages read while loading)
+basalt-bench: error: the engine exited before READY
+  basalt: error: RAM ran out loading (176 MiB free); the resident copy is only 0 MiB, so something else is holding the memory (other programs, or file pages read while loading) (engine log: C:\llm\specdec\basalt-runs\v011-commit-test\v010-control\engine.log)

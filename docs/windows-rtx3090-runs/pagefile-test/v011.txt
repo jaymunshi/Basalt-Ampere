@@ -1,0 +1,19 @@
+basalt-bench: starting C:\llm\basalt\basalt-v0.11.0-ampere.1-windows-x64\bin\basalt.exe (log: C:\llm\specdec\basalt-runs\v011-commit-test\v011\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512 VNNI/VBMI: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: engine: warning: the whole complement does not fit in RAM (FileExpertSource: the RAM has no room for any expert of the complement); the hottest 0.00 GiB are kept in RAM
+basalt-bench: loading 19.6 GiB
+basalt-bench: loading weights 19.6 / 19.6 GiB done (8 s)
+basalt-bench: engine ready in 15 s
+  run 1 conv    241.2 tok/s, 1200 tokens
+  run 1 struct  473.9 tok/s, 7230 tokens
+  run 1 prose   194.3 tok/s, 981 tokens
+  run 1 pp16384 16676 tokens, 7393 t/s engine, 7269 t/s wall
+basalt-bench  build afeb2ff44a  power limit 350 W
+
+| test      |  t/s | accept % | draft len |
+| --------- | ---: | -------: | --------: |
+| pp16384   | 7393 |        - |         - |
+| tg conv   |  241 |     65.1 |      2.50 |
+| tg struct |  474 |     94.4 |      6.78 |
+| tg prose  |  194 |     58.8 |      1.47 |
+exit code: 0

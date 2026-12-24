@@ -1,0 +1,17 @@
+basalt-bench: starting C:\llm\basalt\basalt-v0.10.0-ampere.2-windows-x64\bin\basalt.exe (log: C:\llm\specdec\basalt-runs\v011-speed\v010-dflash2\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512 VNNI/VBMI: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: loading 25.9 GiB
+basalt-bench: loading weights 25.9 / 25.9 GiB done (9 s)
+basalt-bench: engine ready in 19 s
+  run 1 conv    246.3 tok/s, 1200 tokens
+  run 1 struct  447.9 tok/s, 7230 tokens
+  run 1 prose   192.3 tok/s, 974 tokens
+  run 1 pp16384 16676 tokens, 6297 t/s engine, 5980 t/s wall
+basalt-bench  build c555eda590  power limit 350 W
+
+| test      |  t/s | accept % | draft len |
+| --------- | ---: | -------: | --------: |
+| pp16384   | 6297 |        - |         - |
+| tg conv   |  246 |     66.7 |      2.57 |
+| tg struct |  448 |     94.9 |      6.82 |
+| tg prose  |  192 |     58.5 |      1.50 |
