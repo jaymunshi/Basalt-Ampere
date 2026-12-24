@@ -23,7 +23,7 @@ Nothing in the engine is changed in this fork. This branch adds documentation, t
 
 ## The page file: needed on Windows, even with free RAM
 
-On Windows (WDDM) every GPU allocation is charged against the **commit limit**, which is RAM plus page file, as well as pinned host memory. Basalt puts all of Qwen4's experts on the card (10,240 cache slots, about 19 GB), and that is charged to commit too.
+On Windows (WDDM) every GPU allocation is charged against the **commit limit**, which is RAM plus page file, as well as pinned host memory. Basalt puts all of Qwen4's experts on the card (the engine log showed 10,240 expert-cache slots), and that is charged to commit too.
 
 With Windows' default system-managed page file (about 1.6 GB here, a 33.3 GB commit limit), the engine stopped before it was ready:
 
@@ -47,13 +47,15 @@ The same limit affects llama.cpp: with an MTP head loaded it reached 39 of 39 GB
 ```
 
 Or run `scripts/windows/run-qwen4-3090.ps1 -Pack C:\path\to\Qwen4-35B-A3B-NVFP4.basalt -Basalt C:\path\to\release`. It serves the OpenAI and Anthropic APIs and the web UI at http://127.0.0.1:8080.
-`--ple-io direct` reads the 10.7 GB n-gram table from the SSD instead of holding it in RAM. Leave it on with 32 GB of RAM.
+`--ple-io direct` reads the pack's n-gram (PLE) table from the SSD instead of holding it in RAM. Leave it on with 32 GB of RAM.
 
 ## Results
 
 ### Community preset (`basalt-bench --community`)
 
 Row: [`docs/community/runs/qwen4-35b-a3b/192a2422b4be.json`](community/runs/qwen4-35b-a3b/192a2422b4be.json)
+
+The decode figure is token-weighted across the three fixtures, and 7,230 of its 9,404 tokens come from the struct fixture (95% accept). The unweighted mean of the three is 310.
 
 | decode (token-weighted) | conv | struct | prose | prefill 16K | prefill 64K |
 |---:|---:|---:|---:|---:|---:|
@@ -69,16 +71,16 @@ Row: [`docs/community/runs/qwen4-35b-a3b/192a2422b4be.json`](community/runs/qwen
 
 ### Against llama.cpp on the same prompts
 
-16 SPEED-Bench prompts (8 coding, 8 writing), 512 tokens, temperature 0, thinking off, one request at a time. Each reply is streamed from the server's OpenAI endpoint and decode speed is timed from first to last token, with the same script for both engines. Median tok/s:
+16 SPEED-Bench prompts (8 coding, 8 writing), up to 512 tokens (replies differ in length between engines), temperature 0, thinking off, one request at a time, one pass per engine (llama.cpp first). Each reply is streamed from the server's OpenAI endpoint and decode speed is timed from first to last token, with the same script for both engines. Median tok/s:
 
 | Engine | coding | writing |
 |---|---:|---:|
-| llama.cpp b13678 release (CUDA 13.5), Q4_K_M + MTP Q4_0 head, n=3 (best of a sweep) | 201.7 | 142.5 |
+| llama.cpp b13678 release (CUDA 13.5), Q4_K_M + MTP Q4_0 head, n=3 (best combined code + writing setting tested; Q8 n=6 reached 207 on code alone) | 201.7 | 142.5 |
 | **Basalt-Ampere v0.10.0-ampere.2**, NVFP4, DFlash 2 | **353.1** (+75%) | **239.6** (+68%) |
 
 The llama.cpp sweep, the scripts and the per-prompt files are in [jaymunshi/strix-halo-specdec](https://github.com/jaymunshi/strix-halo-specdec) under `results/rtx3090_cuda/`.
 
-Not measured: output quality of the NVFP4 pack against llama.cpp's Q4_K_M.
+The quantizations differ (NVFP4 experts vs Q4_K_M), and so does the context (32768 for Basalt vs 16384 for llama.cpp). Not measured: output quality of the NVFP4 pack against llama.cpp's Q4_K_M.
 
 ## Credits
 

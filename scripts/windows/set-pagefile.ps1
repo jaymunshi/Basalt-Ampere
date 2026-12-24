@@ -15,4 +15,4 @@ if ($pf) {
     New-CimInstance -ClassName Win32_PageFileSetting -Property @{ Name = $name; InitialSize = [uint32]$SizeMB; MaximumSize = [uint32]$SizeMB } | Out-Null
 }
 $os = Get-CimInstance Win32_OperatingSystem
-"Page file $name set to $SizeMB MB. Commit limit now {0:N1} GB; reboot for the new size to take effect." -f ($os.TotalVirtualMemorySize / 1MB)
+"Page file $name set to $SizeMB MB. Commit limit is currently {0:N1} GB; it changes after a reboot." -f ($os.TotalVirtualMemorySize / 1MB)
