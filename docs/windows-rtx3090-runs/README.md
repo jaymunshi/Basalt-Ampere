@@ -8,3 +8,4 @@ Context and conclusions are in [../windows-rtx3090.md](../windows-rtx3090.md). E
   - `*-mem.csv`: commit charge, commit limit, available RAM and page-file size, sampled about every 2 s.
   - `env.txt`: page-file mode and memory before the run.
 - `speed/`: fixed 32 GB page file, v0.10 then v0.11, back to back.
+- `spec0-r3/`: no drafting (`--spec 0`), `-r 3`, fixed 32 GB page file. Order: v0.10 (`v010-a`), v0.11, v0.10 again (`v010-b`). Requested on #72.
