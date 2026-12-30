@@ -1,0 +1,25 @@
+﻿basalt-bench: starting C:\llm\basalt\basalt-v0.11.0-ampere.3-windows-x64\bin\basalt.exe (log: C:\llm\specdec\basalt-runs\v011a4-spec0\a3\logs\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512 VNNI/VBMI: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: loading 25.9 GiB
+basalt-bench: loading weights 25.9 / 25.9 GiB done (7 s)
+basalt-bench: engine ready in 15 s
+  run 1 conv    136.8 tok/s, 1200 tokens
+  run 1 struct  134.7 tok/s, 7230 tokens
+  run 1 prose   135.6 tok/s, 981 tokens
+  run 1 pp16384 16676 tokens, 7573 t/s engine, 7507 t/s wall
+  run 2 conv    135.8 tok/s, 1200 tokens
+  run 2 struct  134.4 tok/s, 7230 tokens
+  run 2 prose   135.5 tok/s, 981 tokens
+  run 2 pp16384 16676 tokens, 8334 t/s engine, 8238 t/s wall
+  run 3 conv    135.6 tok/s, 1200 tokens
+  run 3 struct  134.2 tok/s, 7230 tokens
+  run 3 prose   135.3 tok/s, 981 tokens
+  run 3 pp16384 16676 tokens, 8313 t/s engine, 8227 t/s wall
+basalt-bench  build 4aaccf2abd  power limit 350 W
+
+| test      |        t/s | accept % | draft len |
+| --------- | ---------: | -------: | --------: |
+| pp16384   | 8073 ┬▒ 433 |        - |         - |
+| tg conv   |    136 ┬▒ 1 |        - |         - |
+| tg struct |    134 ┬▒ 0 |        - |         - |
+| tg prose  |    135 ┬▒ 0 |        - |         - |
